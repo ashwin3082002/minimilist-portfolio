@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Ashwin R</title>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const container = document.getElementById("blog-posts");
+
+      // Use cached version if present and <6 hours old
+      const cached = localStorage.getItem("ashwin_blog_cache");
+      const cacheTime = localStorage.getItem("ashwin_blog_cache_time");
+
+      const isFresh = cacheTime && (Date.now() - parseInt(cacheTime)) < 6 * 60 * 60 * 1000;
+
+      if (cached && isFresh) {
+        container.innerHTML = cached;
+        return;
+      }
+
+      const query = `
+        {
+          publication(host: "blog.ashwinr.dev") {
+            posts(first: 3) {
+              edges {
+                node {
+                  title
+                  url
+                  readTimeInMinutes
+                  publishedAt
+                  brief
+                }
+              }
+            }
+          }
+        }
+      `;
+
+      try {
+        const res = await fetch("https://gql.hashnode.com/", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query })
+        });
+
+        const json = await res.json();
+        const posts = json.data.publication.posts.edges;
+
+        let html = "<ul>";
+        posts.forEach(post => {
+          const { title, url, readTimeInMinutes, publishedAt } = post.node;
+          const date = new Date(publishedAt).toDateString();
+          html += `<li><a href="${url}" target="_blank">${title}</a> (${readTimeInMinutes} min read, ${date})</li>`;
+        });
+        html += "</ul>";
+
+        container.innerHTML = html;
+        localStorage.setItem("ashwin_blog_cache", html);
+        localStorage.setItem("ashwin_blog_cache_time", Date.now().toString());
+      } catch (err) {
+        container.innerHTML = "<p>Couldn’t load posts right now. Try again later.</p>";
+      }
+    });
+  </script>
+</head>
+<body>
+  <h1>Ashwin R</h1>
+
+  <p><a href="mailto:me@ashwinr.dev">me@ashwinr.dev</a></p>
+  <p><a href="https://blogs.ashwinr.dev" target="_blank">blogs.ashwinr.dev</a> — where I write things that don’t fit in tweets</p>
+  <p>
+    <a href="https://linkedin.com/in/ashwin3082002" target="_blank">LinkedIn</a> |
+    <a href="https://github.com/ashwin3082002" target="_blank">GitHub</a> |
+    <a href="Resume.pdf" target="_blank">Resume</a>
+  </p>
+
+  <hr>
+
+  <p><strong>Now:</strong> Writing backend magic at Zoho, where I wrangle Java, optimize performance, and try not to break production.</p>
+  <p><strong>Before:</strong> Data pipelines, cloud infra, and learning things the hard way at Propel.</p>
+  <p>I like building things that scale, writing code that’s clean (mostly), and debugging things that shouldn’t be broken in the first place.</p>
+
+  <h2>Things I’ve Built</h2>
+  <ul>
+    <li><strong>Credential Platform:</strong> Adopted by the Indian government. Yep.</li>
+    <li><strong>Sanitation Mapping Tool:</strong> Public policy meets tech.</li>
+    <li><strong>Escrow Marketplace:</strong> Reducing scammy vibes online, one transaction at a time.</li>
+  </ul>
+
+  <h2>Blog Highlights</h2>
+  <div id="blog-posts">
+    <p>Loading blog posts...</p>
+  </div>
+
+  <h2>Achievements</h2>
+  <ul>
+    <li>🏆 Smart India Hackathon – Winner</li>
+    <li>🇸🇬 India–Singapore Hackathon – Finalist</li>
+    <li>🌍 UNESCO India–Africa Hackathon – Finalist</li>
+    <li>☁️ GCP Serverless Hackathon – Winner</li>
+  </ul>
+
+  <h2>Certifications</h2>
+  <ul>
+    <li>Google Cloud Associate Cloud Engineer</li>
+    <li>Oracle Cloud Developer Professional</li>
+    <li>Microsoft Azure Fundamentals</li>
+  </ul>
+
+  <hr>
+ <p><i>This page has no CSS. Not because I can’t — but because I choose not to.</i></p>
+  <p><small>Built with a keyboard, caffeine, and the "less is more" philosophy.</small></p>
+</body>
+</html>

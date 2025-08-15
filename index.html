@@ -108,8 +108,17 @@
   </ul>
 
   <h2>Why This Page Loads Fast</h2>
-<p>This page is under <strong>14kB</strong> when compressed — which means it fits within the <a href="https://hpbn.co/building-blocks-of-tcp/#slow-start" target="_blank">initial TCP slow start window</a>.</p>
-<p>No CSS frameworks, no JavaScript bloat, and no trackers — just raw HTML, a pinch of JS, and a lot of intent.</p>
+<p>This page is under <strong>14kB</strong> when compressed, which means it fits within the <a href="https://hpbn.co/building-blocks-of-tcp/#slow-start" target="_blank">initial TCP slow start window</a>.</p>
+<p>No CSS frameworks, no JavaScript bloat, and no trackers, just raw HTML, a pinch of JS, and a lot of intent.</p>
+<p>
+  <strong>Also:</strong> This site sets smart caching and security headers:
+  <ul>
+    <li><code>Cache-Control: immutable</code> — lets browsers skip revalidating static assets for 1 day (because this page rarely changes).</li>
+    <li><code>Strict-Transport-Security</code> — forces HTTPS across all visits (and subdomains) for extra safety.</li>
+    <li><code>Permissions-Policy</code> — disables access to things I don’t use (like geolocation, camera, mic, etc.).</li>
+  </ul>
+  Because good defaults matter, even in static sites.
+</p>
 
   <hr>
  <p><i>This page has no CSS. Not because I can’t — but because I choose not to.</i></p>

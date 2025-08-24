@@ -17,30 +17,36 @@
         container.innerHTML = cached;
         return;
       }
-
-      const query = `
-        {
-          publication(host: "blog.ashwinr.dev") {
-            posts(first: 3) {
+      
+        const query = `
+          query Publication($id: ObjectId!) {
+          publication(id: $id) {
+            posts(first: 5) {
               edges {
                 node {
+                  id
                   title
+                  brief
+                  slug
                   url
                   readTimeInMinutes
                   publishedAt
-                  brief
                 }
               }
             }
           }
-        }
-      `;
+        }`;
+
+      const variables = {
+        id: "6708e1ac454e046216ecbdf8"
+      };
+
 
       try {
         const res = await fetch("https://gql.hashnode.com/", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query })
+          body: JSON.stringify({ query, variables })
         });
 
         const json = await res.json();

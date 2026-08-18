@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Ashwin R</title>
+
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       const container = document.getElementById("blog-posts");
@@ -11,15 +12,17 @@
       const cached = localStorage.getItem("ashwin_blog_cache");
       const cacheTime = localStorage.getItem("ashwin_blog_cache_time");
 
-      const isFresh = cacheTime && (Date.now() - parseInt(cacheTime)) < 6 * 60 * 60 * 1000;
+      const isFresh =
+        cacheTime &&
+        (Date.now() - parseInt(cacheTime)) < 6 * 60 * 60 * 1000;
 
       if (cached && isFresh) {
         container.innerHTML = cached;
         return;
       }
-      
-        const query = `
-          query Publication($id: ObjectId!) {
+
+      const query = `
+        query Publication($id: ObjectId!) {
           publication(id: $id) {
             posts(first: 5) {
               edges {
@@ -41,99 +44,255 @@
         id: "6708e1ac454e046216ecbdf8"
       };
 
-
       try {
         const res = await fetch("https://gql.hashnode.com/", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, variables })
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            query,
+            variables
+          })
         });
 
         const json = await res.json();
         const posts = json.data.publication.posts.edges;
 
         let html = "<ul>";
+
         posts.forEach(post => {
-          const { title, url, readTimeInMinutes, publishedAt } = post.node;
+          const {
+            title,
+            url,
+            readTimeInMinutes,
+            publishedAt
+          } = post.node;
+
           const date = new Date(publishedAt).toDateString();
-          html += `<li><a href="${url}" target="_blank">${title}</a> (${readTimeInMinutes} min read, ${date})</li>`;
+
+          html += `
+            <li>
+              <a href="${url}" target="_blank" rel="noopener noreferrer">
+                ${title}
+              </a>
+              (${readTimeInMinutes} min read, ${date})
+            </li>`;
         });
+
         html += "</ul>";
 
         container.innerHTML = html;
+
         localStorage.setItem("ashwin_blog_cache", html);
-        localStorage.setItem("ashwin_blog_cache_time", Date.now().toString());
+        localStorage.setItem(
+          "ashwin_blog_cache_time",
+          Date.now().toString()
+        );
+
       } catch (err) {
-        container.innerHTML = "<p>Couldn’t load posts right now. Try again later.</p>";
+        container.innerHTML =
+          "<p>Couldn’t load posts right now. Try again later.</p>";
       }
     });
   </script>
 </head>
+
 <body>
+
   <h1>Ashwin R</h1>
 
-  <p><a href="mailto:me@byash.in">me@byash.in</a></p>
-  <p><a href="https://blog.byash.in" target="_blank">blog.byash.in</a> — where I write things that don’t fit in tweets</p>
   <p>
-    <a href="https://linkedin.com/in/ashwin3082002" target="_blank">LinkedIn</a> |
-    <a href="https://github.com/ashwin3082002" target="_blank">GitHub</a> |
-    <a href="Resume.pdf" target="_blank">Resume</a>
+    <a href="mailto:me@byash.in">me@byash.in</a>
   </p>
 
-    <p>
-      <a href="https://keyoxide.org/5841742CC37ECFEB9B3BA46775BE51CBE5D0F4B6" target="_blank" rel="noopener noreferrer">
+  <p>
+    <a href="https://blog.byash.in"
+       target="_blank"
+       rel="noopener noreferrer">
+      blog.byash.in
+    </a>
+    — where I write things that don’t fit in tweets
+  </p>
+
+  <p>
+    <a href="https://linkedin.com/in/ashwin3082002"
+       target="_blank"
+       rel="noopener noreferrer">
+      LinkedIn
+    </a>
+    |
+    <a href="https://github.com/ashwin3082002"
+       target="_blank"
+       rel="noopener noreferrer">
+      GitHub
+    </a>
+    |
+    <a href="Resume.pdf"
+       target="_blank"
+       rel="noopener noreferrer">
+      Resume
+    </a>
+  </p>
+
+  <p>
+    <a href="https://keyoxide.org/5841742CC37ECFEB9B3BA46775BE51CBE5D0F4B6"
+       target="_blank"
+       rel="noopener noreferrer">
       🔐 Verify my identity on Keyoxide
     </a>
   </p>
 
   <hr>
 
-  <p><strong>Now:</strong> Writing backend magic at Zoho, where I wrangle Java, optimize performance, and try not to break production.</p>
-  <p><strong>Before:</strong> Data pipelines, cloud infra, and learning things the hard way at Propel.</p>
-  <p>I like building things that scale, writing code that’s clean (mostly), and debugging things that shouldn’t be broken in the first place.</p>
+  <p>
+    <strong>Now:</strong>
+    Building distributed financial systems at Citi, working with Java,
+    Spring Boot, Kafka, IBM MQ, and cloud-native infrastructure.
+  </p>
+
+  <p>
+    <strong>Before:</strong>
+    Built identity and access management systems at Zoho,
+    optimized backend performance, and learned that production
+    has a very good memory.
+  </p>
+
+  <p>
+    I like building things that scale, understanding systems from
+    first principles, and debugging things that shouldn't be broken
+    in the first place.
+  </p>
 
   <h2>Things I’ve Built</h2>
+
   <ul>
-    <li><strong>Credential Platform:</strong> Adopted by the Indian government. Yep.</li>
-    <li><strong>Sanitation Mapping Tool:</strong> Public policy meets tech.</li>
-    <li><strong>Escrow Marketplace:</strong> Reducing scammy vibes online, one transaction at a time.</li>
+    <li>
+      <strong>National Student Identity Platform:</strong>
+      A digital identity platform built for the Smart India Hackathon —
+      and a national-level problem worth solving.
+    </li>
+
+    <li>
+      <strong>Cloud-Native Event Platform:</strong>
+      Event registration, accommodation, finance, and operations
+      workflows running on Google Cloud.
+    </li>
+
+    <li>
+      <strong>AI Infrastructure:</strong>
+      Local LLM environments, remote diagnostics, and model evaluation
+      workflows built around open-source AI tooling.
+    </li>
   </ul>
 
   <h2>Blog Highlights</h2>
+
   <div id="blog-posts">
     <p>Loading blog posts...</p>
   </div>
 
   <h2>Achievements</h2>
+
   <ul>
     <li>🏆 Smart India Hackathon – Winner</li>
     <li>🇸🇬 India–Singapore Hackathon – Finalist</li>
     <li>🌍 UNESCO India–Africa Hackathon – Finalist</li>
     <li>☁️ GCP Serverless Hackathon – Winner</li>
+    <li>🎓 Google Developer Student Clubs Lead</li>
+    <li>☁️ Google Cloud Ready Facilitator – trained 3,000+ students</li>
   </ul>
 
   <h2>Certifications</h2>
+
   <ul>
     <li>Google Cloud Associate Cloud Engineer</li>
     <li>Oracle Cloud Developer Professional</li>
     <li>Microsoft Azure Fundamentals</li>
   </ul>
 
+  <h2>What I Work With</h2>
+
+  <p>
+    <strong>Languages:</strong>
+    Java, Python, Go, JavaScript, TypeScript, SQL
+  </p>
+
+  <p>
+    <strong>Backend:</strong>
+    Spring Boot, REST APIs, Microservices, Kafka, IBM MQ
+  </p>
+
+  <p>
+    <strong>Infrastructure:</strong>
+    Google Cloud, Kubernetes, OpenShift, Docker, Jenkins, CI/CD
+  </p>
+
+  <p>
+    <strong>Data & Systems:</strong>
+    Oracle, DB2, MySQL, MongoDB, Cassandra, Distributed Systems
+  </p>
+
   <h2>Why This Page Loads Fast</h2>
-<p>This page is under <strong>14kB</strong> when compressed, which means it fits within the <a href="https://hpbn.co/building-blocks-of-tcp/#slow-start" target="_blank">initial TCP slow start window</a>.</p>
-<p>No CSS frameworks, no JavaScript bloat, and no trackers, just raw HTML, a pinch of JS, and a lot of intent.</p>
-<p>
-  <strong>Also:</strong> This site sets smart caching and security headers:
+
+  <p>
+    This page is under <strong>14kB</strong> when compressed,
+    which means it fits within the
+    <a href="https://hpbn.co/building-blocks-of-tcp/#slow-start"
+       target="_blank"
+       rel="noopener noreferrer">
+      initial TCP slow start window
+    </a>.
+  </p>
+
+  <p>
+    No CSS frameworks, no JavaScript bloat, and no trackers.
+    Just raw HTML, a pinch of JavaScript, and a lot of intent.
+  </p>
+
+  <p>
+    <strong>Also:</strong>
+    This site sets smart caching and security headers:
+  </p>
+
   <ul>
-    <li><code>Cache-Control: immutable</code> — lets browsers skip revalidating static assets for 1 day (because this page rarely changes).</li>
-    <li><code>Strict-Transport-Security</code> — forces HTTPS across all visits (and subdomains) for extra safety.</li>
-    <li><code>Permissions-Policy</code> — disables access to things I don’t use (like geolocation, camera, mic, etc.).</li>
+    <li>
+      <code>Cache-Control: immutable</code>
+      — lets browsers skip revalidating static assets for 1 day
+      because this page rarely changes.
+    </li>
+
+    <li>
+      <code>Strict-Transport-Security</code>
+      — forces HTTPS across all visits and subdomains.
+    </li>
+
+    <li>
+      <code>Permissions-Policy</code>
+      — disables access to things I don't use,
+      like geolocation, camera, and microphone.
+    </li>
   </ul>
-  Because good defaults matter, even in static sites.
-</p>
+
+  <p>
+    Because good defaults matter, even in static sites.
+  </p>
 
   <hr>
- <p><i>This page has no CSS. Not because I can’t — but because I choose not to.</i></p>
-  <p><small>Built with a keyboard, caffeine, and the "less is more" philosophy.</small></p>
+
+  <p>
+    <i>
+      This page has no CSS. Not because I can’t —
+      but because I choose not to.
+    </i>
+  </p>
+
+  <p>
+    <small>
+      Built with a keyboard, caffeine, and the
+      "less is more" philosophy.
+    </small>
+  </p>
+
 </body>
 </html>

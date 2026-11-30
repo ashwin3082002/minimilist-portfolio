@@ -4,95 +4,76 @@
   <meta charset="UTF-8">
   <title>Ashwin R</title>
 
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ashwin R — backend engineer building distributed financial systems with Java, Spring Boot, Kafka and IBM MQ.">
+  <link rel="canonical" href="https://byash.in/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext x='8' y='13' font-size='14' font-family='monospace' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ashwin R">
+  <meta property="og:description" content="Ashwin R — backend engineer building distributed financial systems with Java, Spring Boot, Kafka and IBM MQ.">
+  <meta property="og:url" content="https://byash.in/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Ashwin R">
+  <meta name="twitter:description" content="Ashwin R — backend engineer building distributed financial systems with Java, Spring Boot, Kafka and IBM MQ.">
+
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       const container = document.getElementById("blog-posts");
+      const KEY = "ashwin_blog_posts", TIME = "ashwin_blog_posts_time";
 
-      // Use cached version if present and <6 hours old
-      const cached = localStorage.getItem("ashwin_blog_cache");
-      const cacheTime = localStorage.getItem("ashwin_blog_cache_time");
+      const render = posts => {
+        const ul = document.createElement("ul");
+        posts.forEach(({ title, url, readTimeInMinutes, publishedAt }) => {
+          if (!/^https:\/\//.test(url)) return;
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.href = url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.textContent = title;
+          li.append(a, ` (${Number(readTimeInMinutes) || 1} min read, ${new Date(publishedAt).toDateString()})`);
+          ul.append(li);
+        });
+        container.replaceChildren(ul);
+      };
 
-      const isFresh =
-        cacheTime &&
-        (Date.now() - parseInt(cacheTime)) < 6 * 60 * 60 * 1000;
-
-      if (cached && isFresh) {
-        container.innerHTML = cached;
-        return;
-      }
+      // Use cached posts if present and <6 hours old
+      try {
+        const cached = JSON.parse(localStorage.getItem(KEY));
+        if (Array.isArray(cached) && Date.now() - Number(localStorage.getItem(TIME)) < 216e5) {
+          return render(cached);
+        }
+      } catch {}
 
       const query = `
         query Publication($id: ObjectId!) {
           publication(id: $id) {
             posts(first: 5) {
-              edges {
-                node {
-                  id
-                  title
-                  brief
-                  slug
-                  url
-                  readTimeInMinutes
-                  publishedAt
-                }
-              }
+              edges { node { title url readTimeInMinutes publishedAt } }
             }
           }
         }`;
 
-      const variables = {
-        id: "6708e1ac454e046216ecbdf8"
-      };
-
       try {
         const res = await fetch("https://gql.hashnode.com/", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            query,
-            variables
-          })
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, variables: { id: "6708e1ac454e046216ecbdf8" } }),
+          signal: AbortSignal.timeout(5000)
         });
+        if (!res.ok) throw new Error(res.status);
 
         const json = await res.json();
-        const posts = json.data.publication.posts.edges;
+        const edges = json?.data?.publication?.posts?.edges;
+        if (!Array.isArray(edges)) throw new Error("bad response");
 
-        let html = "<ul>";
+        const posts = edges.map(e => e?.node).filter(n => n?.title && n?.url);
+        render(posts);
 
-        posts.forEach(post => {
-          const {
-            title,
-            url,
-            readTimeInMinutes,
-            publishedAt
-          } = post.node;
-
-          const date = new Date(publishedAt).toDateString();
-
-          html += `
-            <li>
-              <a href="${url}" target="_blank" rel="noopener noreferrer">
-                ${title}
-              </a>
-              (${readTimeInMinutes} min read, ${date})
-            </li>`;
-        });
-
-        html += "</ul>";
-
-        container.innerHTML = html;
-
-        localStorage.setItem("ashwin_blog_cache", html);
-        localStorage.setItem(
-          "ashwin_blog_cache_time",
-          Date.now().toString()
-        );
-
-      } catch (err) {
-        container.innerHTML =
-          "<p>Couldn’t load posts right now. Try again later.</p>";
+        localStorage.setItem(KEY, JSON.stringify(posts));
+        localStorage.setItem(TIME, Date.now().toString());
+      } catch {
+        container.textContent = "Couldn’t load posts right now. Try again later.";
       }
     });
   </script>
@@ -109,7 +90,7 @@
   <p>
     <a href="https://blog.byash.in"
        target="_blank"
-       rel="noopener noreferrer">
+       rel="me noopener noreferrer">
       blog.byash.in
     </a>
     — where I write things that don’t fit in tweets
@@ -118,27 +99,23 @@
   <p>
     <a href="https://linkedin.com/in/ashwin3082002"
        target="_blank"
-       rel="noopener noreferrer">
+       rel="me noopener noreferrer">
       LinkedIn
     </a>
     |
     <a href="https://github.com/ashwin3082002"
        target="_blank"
-       rel="noopener noreferrer">
+       rel="me noopener noreferrer">
       GitHub
     </a>
     |
-    <a href="Resume.pdf"
-       target="_blank"
-       rel="noopener noreferrer">
-      Resume
-    </a>
+    <a href="/now">What I'm doing now</a>
   </p>
 
   <p>
     <a href="https://keyoxide.org/5841742CC37ECFEB9B3BA46775BE51CBE5D0F4B6"
        target="_blank"
-       rel="noopener noreferrer">
+       rel="me noopener noreferrer">
       🔐 Verify my identity on Keyoxide
     </a>
   </p>
@@ -257,9 +234,9 @@
 
   <ul>
     <li>
-      <code>Cache-Control: immutable</code>
-      — lets browsers skip revalidating static assets for 1 day
-      because this page rarely changes.
+      <code>Cache-Control</code>
+      — lets browsers reuse this page for an hour
+      before checking for updates.
     </li>
 
     <li>
@@ -271,6 +248,11 @@
       <code>Permissions-Policy</code>
       — disables access to things I don't use,
       like geolocation, camera, and microphone.
+    </li>
+
+    <li>
+      <code>Content-Security-Policy</code>
+      — only my own script and the blog API are allowed to run or connect.
     </li>
   </ul>
 
